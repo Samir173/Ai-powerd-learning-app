@@ -1,5 +1,5 @@
 import { json } from "stream/consumers";
-import Quiz from "../models/Quiz";
+import Quiz from "../models/Quiz.js";
 
 // @desc    Get all quizzes for a document
 // @route   GET /api/quizzes/:documentId
@@ -213,9 +213,10 @@ export const deleteQuiz = async (req, res, next) => {
       });
     }
     await quiz.deleteOne();
+
     res.status(200).json({
       success: true,
-      message: "Quiz delted successfully"
+      message: "Quiz delted successfully",
     });
   } catch (error) {
     next(error);
