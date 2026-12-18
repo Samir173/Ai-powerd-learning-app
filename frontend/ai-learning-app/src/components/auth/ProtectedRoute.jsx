@@ -1,9 +1,10 @@
-import React from 'react'
+//import React from 'react'
 import AppLayout from '../layout/AppLayout'
+import { useAuth } from '../../context/AuthContext'
+import { Navigate, Outlet } from 'react-router-dom'
 
 const ProtectedRoute = () => {
-  const isAuthenticated = true
-  const loading = false
+  const {isAuthenticated, loading} = useAuth()
     
   if(loading) {
     return <div>Loading...</div>
