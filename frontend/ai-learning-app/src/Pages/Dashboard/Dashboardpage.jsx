@@ -3,7 +3,7 @@ import Spinner from '../../components/common/Spinner';
 import progressService from '../../services/progressService';
 import toast from 'react-hot-toast';
 import { FileText, BookOpen, Sparkles, TrendingUp, Clock } from 'lucide-react';
-
+import { Link } from 'react-router-dom';
 const DashboardPage = () => {
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -48,21 +48,24 @@ const DashboardPage = () => {
       value: dashboardData.overview.totalDocuments,
       icon: FileText,
       gradient: 'from-blue-400 to-cyan-500',
-      shadowColor: 'shadow-blue-500/25'
+      shadowColor: 'shadow-blue-500/25',
+      link: '/documents'
     },
     {
       label: 'Total Flashcards',
       value: dashboardData.overview.totalFlashcards,
       icon: BookOpen,
       gradient: 'from-purple-400 to-pink-500',
-      shadowColor: 'shadow-purple-500/25'
+      shadowColor: 'shadow-purple-500/25',
+      link: '/flashcards'
     },
     {
       label: 'Total Quizzes',
       value: dashboardData.overview.totalQuizzes,
       icon: Sparkles,
       gradient: 'from-emerald-400 to-teal-500',
-      shadowColor: 'shadow-emerald-500/25'
+      shadowColor: 'shadow-emerald-500/25',
+      link: '/quizzes'
     }
   ];
   return (
@@ -82,8 +85,9 @@ const DashboardPage = () => {
         { /* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-5">
           {stats.map((stat, index) => (
-            <div
+            <Link
               key={index}
+              to={stat.link}
               className="group relative bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-2xl shadow-xl shadow-slate-200/50 p-6 hover:shadow-2xl hover:shadow-slate-300 transition-all duration-300 hover:-translate-y-1"
             >
               <div className="flex items-center justify-between">
@@ -97,7 +101,7 @@ const DashboardPage = () => {
               <div className="text-3xl font-semibold text-slate-900 tracking-tight">
                 {stat.value}
               </div>
-            </div>
+            </Link>
           ))}
         </div>
         {/* Recent Activity */}

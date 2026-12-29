@@ -7,6 +7,7 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import Tabs from '../../components/common/Tabs';
 import ChatInterface from '../../components/chat/ChatInterface';
+import AIActions from '../../components/chat/ai/AIActions';
 const DocumentDetailPage = () => {
   const { id } = useParams();
   const [document, setDocument] = useState(null);
@@ -92,7 +93,7 @@ const DocumentDetailPage = () => {
     return <ChatInterface />
   };
   const renderAIActions = () => {
-    return "renderAIAction"
+    return <AIActions/>
   };
   const renderFlashcardsTab = () => {
     return "renderFlashcardsTab"
