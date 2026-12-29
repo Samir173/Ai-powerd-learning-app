@@ -7,16 +7,42 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 if (!process.env.GEMINI_API_KEY) {
   console.error(
-    "FATAL ERROR: GEMINI_API_KEY is not set in the environment variavles",
+    "FATAL ERROR: GEMINI_API_KEY is not set in the environment variables",
   );
   process.exit(1);
 }
+
+// Helper function that automatically retries Gemini API calls if a rate limit occurs
+const generateWithRetry = async (prompt, retries = 2, delayMs = 1500) => {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const response = await ai.models.generateContent({
+        model: "gemini-3.5-flash-lite",
+        contents: prompt,
+      });
+      return response.text;
+    } catch (error) {
+      const isRateLimit =
+        error.status === 429 ||
+        error.status === 503 ||
+        error.message?.includes("429") ||
+        error.message?.includes("quota");
+
+      if (isRateLimit && attempt < retries) {
+        console.warn(`Rate limit hit. Retrying in ${delayMs * (attempt + 1)}ms...`);
+        await new Promise((resolve) => setTimeout(resolve, delayMs * (attempt + 1)));
+        continue;
+      }
+      throw error;
+    }
+  }
+};
 
 /**
  * Generate flashcards from text
  * @param {string} text - Document text
  * @param {number} count - Number of flashcards to generate
- * @returns {Promise<Array<{question: string, anwser: string, difficulty: string}>>}
+ * @returns {Promise<Array<{question: string, answer: string, difficulty: string}>>}
  */
 export const generateFlashcards = async (text, count = 10) => {
   const prompt = `Generate exactly ${count} educational flashcards from the following text.
@@ -29,13 +55,9 @@ Separate each flashcard with "---"
 
 Text: 
 ${text.substring(0, 15000)}`;
-  try {
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash-lite",
-      contents: prompt,
-    });
 
-    const generatedText = response.text();
+  try {
+    const generatedText = await generateWithRetry(prompt);
 
     // Parse the response
     const flashcards = [];
@@ -95,12 +117,7 @@ Text:
 ${text.substring(0, 15000)}`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash-lite",
-      contents: prompt,
-    });
-
-    const generatedText = response.text;
+    const generatedText = await generateWithRetry(prompt);
 
     const questions = [];
     const questionBlocks = generatedText.split("---").filter((q) => q.trim());
@@ -148,6 +165,7 @@ ${text.substring(0, 15000)}`;
     throw new Error("Failed to generate quiz");
   }
 };
+
 /**
  * Generate document summary
  * @param {string} text - Document text
@@ -160,18 +178,14 @@ Text:
 ${text.substring(0, 20000)}`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash-lite",
-      contents: prompt,
-    });
-
-    const generatedText = response.text;
+    const generatedText = await generateWithRetry(prompt);
     return generatedText;
   } catch (error) {
     console.error("Gemini API error:", error);
     throw new Error("Failed to generate summary");
   }
 };
+
 /**
  * Chat with document context
  * @param {string} question - User question
@@ -183,7 +197,7 @@ export const chatWithContext = async (question, chunks) => {
     .map((c, i) => `[Chunk ${i + 1}]\n${c.content}`)
     .join("\n\n");
 
-  const prompt = `Based on the following context from a document, Analyse the context and answer the user's question.
+  const prompt = `Based on the following context from a document, Analyze the context and answer the user's question.
 If the answer is not in the context, say so.
 
 Context:
@@ -194,18 +208,14 @@ Question: ${question}
 Answer:`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash-lite",
-      contents: prompt,
-    });
-
-    const generatedText = response.text;
+    const generatedText = await generateWithRetry(prompt);
     return generatedText;
   } catch (error) {
     console.error("Gemini API error:", error);
     throw new Error("Failed to process chat request");
   }
 };
+
 /**
  * Explain a specific concept
  * @param {string} concept - Concept to explain
@@ -221,12 +231,7 @@ Context:
 ${context.substring(0, 10000)}`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash-lite",
-      contents: prompt,
-    });
-
-    const generatedText = response.text;
+    const generatedText = await generateWithRetry(prompt);
     return generatedText;
   } catch (error) {
     console.error("Gemini API error:", error);

@@ -249,7 +249,7 @@ export const chat = async (req, res, next) => {
   }
 };
 //@desc Explain concept from document
-//@route POST/api/ai/explan-concept
+//@route POST/api/ai/explain-concept
 //@access Private
 export const explainConcept = async (req, res, next) => {
   try {
@@ -302,7 +302,7 @@ export const getChatHistory = async (req, res, next) => {
     if (!documentId) {
       return res.status(400).json({
         success: false,
-        error: "Please provide doucmentId",
+        error: "Please provide documentId",
         statusCode: 400,
       });
     }
