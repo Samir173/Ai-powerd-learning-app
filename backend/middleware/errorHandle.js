@@ -9,9 +9,9 @@ const errorHandler = (err, req, res, next) => {
   }
 
   //Mongoose duplicate key
-  if (err.code === 11000) {
-    const field = Object.keys(err.keysValue)[0];
-    message = `${field} already exists`;
+  if (err.code === 11000 && err.keyValue) {
+    const field = Object.keys(err.keyValue)[0];
+    message = `Duplicate field value entered for ${field}`;
     statusCode = 400;
   }
 

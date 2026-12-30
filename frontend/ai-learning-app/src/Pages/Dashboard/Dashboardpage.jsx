@@ -167,7 +167,7 @@ const DashboardPage = () => {
             </div>
         ) : (
           <div className="text-center py-12">
-            <div className="inline-flex item-center justify-center w-16 h-16 rounded-2xl bg-slate-100 mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-100 mb-4">
               <Clock className="w-8 h-8 text-slate-400" />
             </div>
             <p className="text-xl text-slate-600">No recent activity yet.</p>

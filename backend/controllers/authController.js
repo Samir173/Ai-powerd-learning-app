@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
-//generate JWT token
+// Generate JWT token
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES || "7d",
@@ -22,25 +22,34 @@ export const register = async (req, res, next) => {
         statusCode: 400,
       });
     }
-    //check user if is already exists
-    const userExists = await User.findOne({ $or: [{ email }, { username }] });
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const trimmedUsername = username.trim();
+
+    // Check if user already exists
+    const userExists = await User.findOne({
+      $or: [{ email: normalizedEmail }, { username: trimmedUsername }],
+    });
+
     if (userExists) {
       return res.status(400).json({
         success: false,
         error:
-          userExists.email === email
+          userExists.email === normalizedEmail
             ? "Email already registered"
             : "Username already taken",
         statusCode: 400,
       });
     }
-    //Create User
+
+    // Create User
     const user = await User.create({
-      username,
-      email,
+      username: trimmedUsername,
+      email: normalizedEmail,
       password,
     });
-    //generate token
+
+    // Generate token
     const token = generateToken(user._id);
 
     res.status(201).json({
@@ -61,13 +70,13 @@ export const register = async (req, res, next) => {
     next(error);
   }
 };
+
 // @desc login user
 // @route POST /api/auth/login
 // @access Public
 export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-
 
     // Validate email and password
     if (!email || !password) {
@@ -79,7 +88,9 @@ export const login = async (req, res, next) => {
     }
 
     // Check for user
-    const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+password");
+    const user = await User.findOne({
+      email: email.trim().toLowerCase(),
+    }).select("+password");
 
     if (!user) {
       return res.status(401).json({
@@ -122,6 +133,7 @@ export const login = async (req, res, next) => {
     next(error);
   }
 };
+
 // @desc get user profile
 // @route GET /api/auth/profile
 // @access Private
@@ -150,6 +162,7 @@ export const getProfile = async (req, res, next) => {
     next(error);
   }
 };
+
 // @desc update user profile
 // @route PUT /api/auth/profile
 // @access Private
@@ -160,12 +173,13 @@ export const updateProfile = async (req, res, next) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found",
+        error: "User not found",
+        statusCode: 404,
       });
     }
 
-    if (username) user.username = username;
-    if (email) user.email = email;
+    if (username) user.username = username.trim();
+    if (email) user.email = email.trim().toLowerCase();
     if (profileImage) user.profileImage = profileImage;
 
     await user.save();
@@ -184,6 +198,7 @@ export const updateProfile = async (req, res, next) => {
     next(error);
   }
 };
+
 // @desc change user password
 // @route PUT /api/auth/change-password
 // @access Private

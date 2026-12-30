@@ -72,8 +72,8 @@ export const generateFlashcards = async (req, res, next) => {
 //@access Private
 export const generateQuiz = async (req, res, next) => {
   try {
-    const { documentId, numberofQuestions = 5, title } = req.body;
-
+    const { documentId, numQuestions, numberofQuestions, title } = req.body;
+    const count = parseInt(numQuestions || numberofQuestions || 5);
     if (!documentId) {
       return res.status(400).json({
         success: false,
@@ -99,7 +99,7 @@ export const generateQuiz = async (req, res, next) => {
     // Generate quiz using gemini
     const questions = await geminiService.generateQuiz(
       document.extractedText,
-      parseInt(numberofQuestions),
+      count,
     );
 
     if (!questions || questions.length === 0) {
@@ -109,11 +109,20 @@ export const generateQuiz = async (req, res, next) => {
         statusCode: 502,
       });
     }
+    const existingQuizzes = await Quiz.find({
+      userId: req.user._id,
+      documentId: document._id,
+    }).select("title");
 
+    const maxQuizNum = existingQuizzes.reduce((max, q) => {
+      const match = q.title?.match(/^Quiz (\d+)$/);
+      const num = match ? parseInt(match[1], 10) : 0;
+      return num > max ? num : max;
+    }, 0);
     const quiz = await Quiz.create({
       userId: req.user._id,
       documentId: document._id,
-      title: title || `${document.title} Quiz`,
+      title: title || `Quiz ${maxQuizNum + 1}`,
       questions: questions,
       totalQuestions: questions.length,
       userAnswers: [],

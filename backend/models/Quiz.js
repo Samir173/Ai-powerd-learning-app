@@ -76,7 +76,7 @@ const quizSchema = new mongoose.Schema(
     },
     completedAt: {
       type: Date,
-      default: Date.now,
+      default: null,
     },
   },
   {
@@ -84,9 +84,11 @@ const quizSchema = new mongoose.Schema(
   },
 );
 
-// Create a compound index to ensure a user can only have one quiz per document
-quizSchema.index({ userId: 1, documentId: 1 }, { unique: true });
+quizSchema.index({ userId: 1, documentId: 1, createdAt: -1 });
 
 const Quiz = mongoose.model("Quiz", quizSchema);
+Quiz.syncIndexes()
+  .then(() => console.log("Quiz indexes synced!"))
+  .catch((err) => console.error("Index sync error:", err));
 
 export default Quiz;
